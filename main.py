@@ -67,3 +67,45 @@ def book_seat(seat_id:int,db:Session=Depends(get_db),current_user : User = Depen
         raise HTTPException(status_code=409, detail="Seat already booked")
 
     return {"message": f"Seat booked successfully by {current_user.name}"}
+
+@app.post("/seats/{seat_id}/cancel")
+def cancel_seat(
+    seat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = db.execute(
+        text("UPDATE seats SET user_id = NULL WHERE id = :sid AND user_id = :uid"),
+        {"sid": seat_id, "uid": current_user.id},
+    )
+    db.commit()
+
+    if result.rowcount == 0:
+        raise HTTPException(
+            status_code=403,
+            detail="Seat not booked by you or does not exist",
+        )
+
+    return {"message": "Booking cancelled successfully"}
+
+
+@app.get("/events/{event_id}/seats")
+def get_event_seats(event_id: int, db: Session = Depends(get_db)):
+    rows = db.execute(
+        text("""
+            SELECT id, seat_number, (user_id IS NULL) AS is_available
+            FROM seats
+            WHERE event_id = :eid
+            ORDER BY seat_number
+        """),
+        {"eid": event_id},
+    ).mappings().all()
+
+    return [
+        {
+            "id": row["id"],
+            "seat_number": row["seat_number"],
+            "is_available": row["is_available"],
+        }
+        for row in rows
+    ]
