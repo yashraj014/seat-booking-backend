@@ -2,6 +2,8 @@
 
 A backend API built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, and **JWT authentication** that handles concurrent seat bookings safely without double bookings.
 
+**Live Demo (Swagger Docs):** https://seat-booking-backend-7u6i.onrender.com/docs
+
 ## Features
 - User registration and login with `bcrypt` password hashing and JWT bearer tokens
 - Protected seat booking and owner-only cancellation
