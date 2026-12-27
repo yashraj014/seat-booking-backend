@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: seats
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d seats"]
+      interval: 3s
+      retries: 10
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:devpass@db:5432/seats
+      SECRET_KEY : ${SECRET_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
